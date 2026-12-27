@@ -1,4 +1,4 @@
-const CACHE_NAME = 'the-song-v5';
+const CACHE_NAME = 'the-song-v6';
 const APP_SHELL = [
   './',
   './index.html',
