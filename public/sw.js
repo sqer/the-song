@@ -1,4 +1,4 @@
-const CACHE_NAME = 'the-song-v6';
+const CACHE_NAME = 'the-song-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -30,8 +30,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  const isFreshAsset =
+    url.pathname.endsWith('/categories.json') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/');
+
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, isFreshAsset ? { cache: 'no-cache' } : undefined)
       .then((response) => {
         if (response.ok) {
           const clone = response.clone();

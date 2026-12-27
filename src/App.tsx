@@ -55,7 +55,7 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('./data/categories.json')
+    fetch('./data/categories.json', { cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error('Catalog load failed');
         return res.json();

@@ -11,7 +11,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
       refreshing = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .catch(() => {});
   });
 }
 
