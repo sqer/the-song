@@ -81,6 +81,17 @@ POOL_SEEDS: list[tuple[str, str]] = [
     ("Polski Hip Hop Klasyki", "PL"),
     ("Anime Soundtrack Greatest", "US"),
     ("Video Game Classics Orchestra", "US"),
+    # --- Round 2 expansion seeds ---
+    ("TV Themes Classics Collection", "US"),
+    ("Best Rock Anthems Ever", "US"),
+    ("90s Pop Classics Hits", "US"),
+    ("2000s Dance Club Hits", "US"),
+    ("80s Rock Classics Hits", "US"),
+    ("Polskie Przeboje Lat 80 90", "PL"),
+    ("Polskie Hity 2000", "PL"),
+    ("Polskie Kolędy Najpiękniejsze", "PL"),
+    ("Eurovision Winners Hits", "PL"),
+    ("Best Movie Themes Orchestra", "US"),
 ]
 
 BAD_WORDS = (

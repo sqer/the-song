@@ -1,4 +1,5 @@
 export type PlayerSide = 'challenger' | 'challenged';
+export type GameMode = 'duel' | 'solo';
 
 export interface SongCard {
   id: string;
@@ -24,6 +25,7 @@ export interface Category {
 }
 
 export interface GameSettings {
+  gameMode: GameMode; // 'duel' (2 players) | 'solo' (1 player, untimed)
   initialTimeSec: number; // 30 | 45 | 60
   penaltySec: number; // 3 | 2 | 0
   sfxEnabled: boolean;
@@ -33,6 +35,7 @@ export interface GameSettings {
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
+  gameMode: 'duel',
   initialTimeSec: 45,
   penaltySec: 3,
   sfxEnabled: true,

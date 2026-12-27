@@ -10,7 +10,7 @@ import {
 import { soundEngine } from '../utils/audio';
 import { preloadCategoryAudio, shuffleCards } from '../utils/preload';
 
-export type FinishReason = 'timeout' | 'deck_exhausted' | null;
+export type FinishReason = 'timeout' | 'deck_exhausted' | 'solo_finished' | null;
 export type DuelWinner = PlayerSide | 'draw' | null;
 
 export interface DuelState {
@@ -36,6 +36,7 @@ export function useDuelEngine(
   settings: GameSettings,
   onFinished?: () => void
 ) {
+  const isSolo = settings.gameMode === 'solo';
   const initialChallengerMs = (settings.initialTimeSec + settings.challengerBoostSec) * 1000;
   const initialChallengedMs = (settings.initialTimeSec + settings.challengedBoostSec) * 1000;
 
@@ -148,14 +149,19 @@ export function useDuelEngine(
       cardIndexRef.current = 0;
       setDeck(finalDeck);
       setCardIndex(0);
-      setCountdownValue(3);
-      setPhaseSynced('countdown');
+      if (isSolo) {
+        // In Solo mode jump straight into playing with no countdown delay!
+        setPhaseSynced('playing');
+      } else {
+        setCountdownValue(3);
+        setPhaseSynced('countdown');
+      }
     });
 
     return () => {
       cancelled = true;
     };
-  }, [category, setPhaseSynced]);
+  }, [category, isSolo, setPhaseSynced]);
 
   // Countdown sequence: 3 -> 2 -> 1 -> START -> playing
   useEffect(() => {
@@ -184,9 +190,9 @@ export function useDuelEngine(
     return () => window.clearInterval(interval);
   }, [phase, setPhaseSynced]);
 
-  // Main high-precision RAF timer loop (runs during 'playing' and 'penalty')
+  // Main high-precision RAF timer loop (runs during 'playing' and 'penalty' in 2-player duel mode only)
   useEffect(() => {
-    if (phase !== 'playing' && phase !== 'penalty') {
+    if (isSolo || (phase !== 'playing' && phase !== 'penalty')) {
       lastTickRef.current = null;
       return;
     }
@@ -253,7 +259,7 @@ export function useDuelEngine(
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [phase, advanceCard, setPhaseSynced]);
+  }, [isSolo, phase, advanceCard, setPhaseSynced]);
 
   const revealAnswer = useCallback(() => {
     if (phaseRef.current !== 'playing') return;
@@ -271,6 +277,13 @@ export function useDuelEngine(
       }
 
       soundEngine.unlock();
+      if (isSolo) {
+        // Solo mode: zero penalty freeze, move straight to next song
+        if (!advanceCard()) return;
+        setPhaseSynced('playing');
+        return;
+      }
+
       soundEngine.playPenalty();
       triggerFlash('penalty');
 
@@ -287,7 +300,7 @@ export function useDuelEngine(
         setPhaseSynced('playing');
       }
     },
-    [settings.penaltySec, advanceCard, setPhaseSynced, triggerFlash]
+    [isSolo, settings.penaltySec, advanceCard, setPhaseSynced, triggerFlash]
   );
 
   const markCorrect = useCallback(() => {
@@ -304,14 +317,22 @@ export function useDuelEngine(
 
     if (!advanceCard()) return;
 
-    const nextPlayer: PlayerSide = side === 'challenger' ? 'challenged' : 'challenger';
-    activePlayerRef.current = nextPlayer;
-    setActivePlayer(nextPlayer);
-    lastUrgentSecRef.current = null;
-
-    lastTickRef.current = performance.now();
+    if (!isSolo) {
+      const nextPlayer: PlayerSide = side === 'challenger' ? 'challenged' : 'challenger';
+      activePlayerRef.current = nextPlayer;
+      setActivePlayer(nextPlayer);
+      lastUrgentSecRef.current = null;
+      lastTickRef.current = performance.now();
+    }
     setPhaseSynced('playing');
-  }, [advanceCard, setPhaseSynced, triggerFlash]);
+  }, [isSolo, advanceCard, setPhaseSynced, triggerFlash]);
+
+  const finishSoloEarly = useCallback(() => {
+    setWinner(null);
+    setFinishReason('solo_finished');
+    setPhaseSynced('finished');
+    finishedCallbackRef.current?.();
+  }, [setPhaseSynced]);
 
   const markWrong = useCallback(() => {
     if (phaseRef.current !== 'verifying') return;
@@ -382,6 +403,7 @@ export function useDuelEngine(
       markWrong,
       triggerPass,
       skipBrokenCard,
+      finishSoloEarly,
       togglePause,
       togglePauseReveal,
     },

@@ -4,6 +4,8 @@ import {
   ArrowRight,
   Check,
   Eye,
+  Flag,
+  Headphones,
   Music,
   Pause,
   Play,
@@ -42,6 +44,7 @@ export function DuelScreen({
   onRematch,
 }: DuelScreenProps) {
   const { state, actions } = useDuelEngine(category, settings);
+  const isSolo = settings.gameMode === 'solo';
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
 
   // Audio playback state
@@ -291,8 +294,15 @@ export function DuelScreen({
         e.preventDefault();
         if (state.phase === 'playing') {
           actions.revealAnswer();
+        } else if (isSolo && state.phase === 'verifying') {
+          actions.markCorrect();
         } else if (state.phase === 'paused') {
           actions.togglePause();
+        }
+      } else if (e.code === 'Enter') {
+        if (isSolo && state.phase === 'verifying') {
+          e.preventDefault();
+          actions.markCorrect();
         }
       } else if (e.code === 'ArrowRight') {
         if (state.phase === 'verifying') {
@@ -334,7 +344,7 @@ export function DuelScreen({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [state.phase, actions, confirmExitOpen, handleRestartAudio, handleSkipForward]);
+  }, [isSolo, state.phase, actions, confirmExitOpen, handleRestartAudio, handleSkipForward]);
 
   const activeName =
     state.activePlayer === 'challenger' ? players.challengerName : players.challengedName;
@@ -372,6 +382,12 @@ export function DuelScreen({
     const totalPasses = state.history.filter(
       (h) => h.outcome === 'pass' || h.outcome === 'wrong'
     ).length;
+    const soloKnown = state.history.filter((h) => h.outcome === 'correct').length;
+    const soloMissed = state.history.filter(
+      (h) => h.outcome === 'wrong' || h.outcome === 'pass'
+    ).length;
+    const soloTotal = soloKnown + soloMissed;
+    const soloPct = soloTotal > 0 ? Math.round((soloKnown / soloTotal) * 100) : 0;
     const isDeckExhausted = state.finishReason === 'deck_exhausted';
     const timeoutEntry = [...state.history].reverse().find((h) => h.outcome === 'timeout');
     const lastShownCard = timeoutEntry?.card ?? state.currentCard;
@@ -381,24 +397,34 @@ export function DuelScreen({
         <div className="mx-auto flex h-full w-full max-w-4xl flex-col p-3.5 sm:p-6">
           <div className="animate-pop-in rounded-3xl border border-amber-400/40 bg-slate-900/90 p-4 sm:p-6 text-center shadow-[0_0_50px_rgba(251,191,36,0.2)]">
             <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/40">
-              <Trophy className="h-7 w-7" />
+              {isSolo ? <Headphones className="h-7 w-7 text-emerald-300" /> : <Trophy className="h-7 w-7" />}
             </div>
             <div className="text-xs font-bold tracking-widest uppercase text-amber-300">
-              {isDeckExhausted
-                ? `Koniec utworów w kategorii • ${category.name}`
-                : `Koniec czasu • ${category.name}`}
+              {isSolo
+                ? `Tryb 1 osoby • ${category.name}`
+                : isDeckExhausted
+                  ? `Koniec utworów w kategorii • ${category.name}`
+                  : `Koniec czasu • ${category.name}`}
             </div>
             <h1 className="mt-0.5 text-2xl sm:text-4xl font-black text-white">
-              {isDraw ? 'Idealny remis!' : `Wygrywa ${winnerName}!`}
+              {isSolo
+                ? isDeckExhausted
+                  ? 'Przeszedłeś całą kategorię!'
+                  : 'Podsumowanie sesji'
+                : isDraw
+                  ? 'Idealny remis!'
+                  : `Wygrywa ${winnerName}!`}
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate-300">
-              {isDeckExhausted
-                ? 'Wykorzystano wszystkie utwory — decyduje większa liczba pozostałych sekund!'
-                : 'Zwycięzca wygrywa muzyczny pojedynek.'}
+              {isSolo
+                ? `Odsłuchano ${state.history.length} z ${state.totalCards} utworów w tej kategorii.`
+                : isDeckExhausted
+                  ? 'Wykorzystano wszystkie utwory — decyduje większa liczba pozostałych sekund!'
+                  : 'Zwycięzca wygrywa muzyczny pojedynek.'}
             </p>
 
             {/* Prominent last song callout when time ran out */}
-            {!isDeckExhausted && lastShownCard && (
+            {!isSolo && !isDeckExhausted && lastShownCard && (
               <div className="mt-3.5 flex items-center gap-3 rounded-2xl border border-red-500/40 bg-red-950/45 p-3 text-left">
                 {lastShownCard.artworkUrl ? (
                   <img
@@ -445,44 +471,61 @@ export function DuelScreen({
               </div>
             )}
 
-            {/* Remaining times comparison */}
-            <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:gap-3">
-              <div
-                className={`rounded-2xl border p-2.5 sm:p-3 ${
-                  state.winner === 'challenger'
-                    ? 'border-cyan-400 bg-cyan-950/50'
-                    : 'border-slate-800 bg-slate-800/50'
-                }`}
-              >
-                <div className="text-xs font-bold text-cyan-300 truncate">
-                  {players.challengerName}
+            {/* Stats: Solo score vs 2-player remaining times */}
+            {isSolo ? (
+              <div className="mt-3.5 grid grid-cols-3 gap-2.5 sm:gap-3">
+                <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/40 p-2.5 sm:p-3">
+                  <div className="text-[11px] font-bold text-emerald-300 uppercase">Znałem</div>
+                  <div className="mt-0.5 font-mono text-2xl font-black text-white">{soloKnown}</div>
                 </div>
-                <div className="mt-0.5 font-mono text-2xl font-black text-white">
-                  {formatTime(state.timesMs.challenger)}
+                <div className="rounded-2xl border border-orange-500/40 bg-orange-950/35 p-2.5 sm:p-3">
+                  <div className="text-[11px] font-bold text-orange-300 uppercase">Nie znałem</div>
+                  <div className="mt-0.5 font-mono text-2xl font-black text-white">{soloMissed}</div>
                 </div>
-                <div className="text-[11px] text-slate-400">
-                  {challengerCorrect} odgadniętych
+                <div className="rounded-2xl border border-cyan-500/40 bg-cyan-950/40 p-2.5 sm:p-3">
+                  <div className="text-[11px] font-bold text-cyan-300 uppercase">Skuteczność</div>
+                  <div className="mt-0.5 font-mono text-2xl font-black text-white">{soloPct}%</div>
                 </div>
               </div>
+            ) : (
+              <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:gap-3">
+                <div
+                  className={`rounded-2xl border p-2.5 sm:p-3 ${
+                    state.winner === 'challenger'
+                      ? 'border-cyan-400 bg-cyan-950/50'
+                      : 'border-slate-800 bg-slate-800/50'
+                  }`}
+                >
+                  <div className="text-xs font-bold text-cyan-300 truncate">
+                    {players.challengerName}
+                  </div>
+                  <div className="mt-0.5 font-mono text-2xl font-black text-white">
+                    {formatTime(state.timesMs.challenger)}
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    {challengerCorrect} odgadniętych
+                  </div>
+                </div>
 
-              <div
-                className={`rounded-2xl border p-2.5 sm:p-3 ${
-                  state.winner === 'challenged'
-                    ? 'border-amber-400 bg-amber-950/50'
-                    : 'border-slate-800 bg-slate-800/50'
-                }`}
-              >
-                <div className="text-xs font-bold text-amber-300 truncate">
-                  {players.challengedName}
-                </div>
-                <div className="mt-0.5 font-mono text-2xl font-black text-white">
-                  {formatTime(state.timesMs.challenged)}
-                </div>
-                <div className="text-[11px] text-slate-400">
-                  {challengedCorrect} odgadniętych • {totalPasses} pas/błąd
+                <div
+                  className={`rounded-2xl border p-2.5 sm:p-3 ${
+                    state.winner === 'challenged'
+                      ? 'border-amber-400 bg-amber-950/50'
+                      : 'border-slate-800 bg-slate-800/50'
+                  }`}
+                >
+                  <div className="text-xs font-bold text-amber-300 truncate">
+                    {players.challengedName}
+                  </div>
+                  <div className="mt-0.5 font-mono text-2xl font-black text-white">
+                    {formatTime(state.timesMs.challenged)}
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    {challengedCorrect} odgadniętych • {totalPasses} pas/błąd
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             <div className="mt-4 flex flex-col sm:flex-row gap-2.5 justify-center">
               <button
@@ -505,7 +548,7 @@ export function DuelScreen({
                 className="flex items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800 px-5 py-3 text-sm sm:text-base font-bold text-white hover:bg-slate-700 active:scale-[0.98]"
               >
                 <RotateCcw className="h-5 w-5" />
-                Rewanż
+                {isSolo ? 'Zagraj ponownie' : 'Rewanż'}
               </button>
             </div>
           </div>
@@ -513,7 +556,7 @@ export function DuelScreen({
           {/* Review of songs played during the duel */}
           <div className="mt-3.5 flex min-h-0 flex-1 flex-col rounded-3xl border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4">
             <h3 className="mb-2.5 text-xs font-bold tracking-widest uppercase text-slate-400">
-              Przegląd utworów z pojedynku ({state.history.length})
+              {isSolo ? 'Przegląd utworów z sesji' : 'Przegląd utworów z pojedynku'} ({state.history.length})
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 overflow-y-auto pr-1">
               {state.history.map((entry, idx) => {
@@ -572,7 +615,9 @@ export function DuelScreen({
                                 ? 'BŁĄD AUDIO'
                                 : entry.outcome === 'pass'
                                   ? 'PAS'
-                                  : 'BŁĄD'}
+                                  : isSolo
+                                    ? 'NIE'
+                                    : 'BŁĄD'}
                         </span>
                       </div>
                       {entry.card.subtitle && (
@@ -580,11 +625,13 @@ export function DuelScreen({
                           {entry.card.subtitle}
                         </div>
                       )}
-                      <div className="truncate text-[10px] text-slate-500">
-                        {entry.player === 'challenger'
-                          ? players.challengerName
-                          : players.challengedName}
-                      </div>
+                      {!isSolo && (
+                        <div className="truncate text-[10px] text-slate-500">
+                          {entry.player === 'challenger'
+                            ? players.challengerName
+                            : players.challengedName}
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -619,6 +666,17 @@ export function DuelScreen({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {isSolo && state.history.length > 0 && (
+            <button
+              type="button"
+              onClick={actions.finishSoloEarly}
+              title="Pokaż podsumowanie sesji"
+              className="flex h-9 items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-950/50 px-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-900/60"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Podsumuj</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleSfx}
@@ -648,34 +706,9 @@ export function DuelScreen({
         </div>
       </header>
 
-      {/* Mobile Portrait Compact Timers Strip (< md) */}
-      <div className="grid shrink-0 grid-cols-2 gap-2 px-3 pt-2.5 md:hidden">
-        <PlayerClock
-          side="challenger"
-          name={players.challengerName}
-          timeMs={state.timesMs.challenger}
-          initialMs={challengerInitialMs}
-          penaltySec={settings.penaltySec}
-          isActive={state.activePlayer === 'challenger'}
-          phase={state.phase}
-          compact
-        />
-        <PlayerClock
-          side="challenged"
-          name={players.challengedName}
-          timeMs={state.timesMs.challenged}
-          initialMs={challengedInitialMs}
-          penaltySec={settings.penaltySec}
-          isActive={state.activePlayer === 'challenged'}
-          phase={state.phase}
-          compact
-        />
-      </div>
-
-      {/* Main Stage (3-column on Tablet/Laptop, single center on phone) */}
-      <main className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-stretch gap-3 sm:gap-5 px-3 py-2.5 sm:px-5 sm:py-4">
-        {/* Left Clock (md+) */}
-        <div className="hidden md:block md:w-48 lg:w-60 shrink-0">
+      {/* Mobile Portrait Compact Timers Strip (< md, only in 2-player duel mode) */}
+      {!isSolo && (
+        <div className="grid shrink-0 grid-cols-2 gap-2 px-3 pt-2.5 md:hidden">
           <PlayerClock
             side="challenger"
             name={players.challengerName}
@@ -684,8 +717,41 @@ export function DuelScreen({
             penaltySec={settings.penaltySec}
             isActive={state.activePlayer === 'challenger'}
             phase={state.phase}
+            compact
+          />
+          <PlayerClock
+            side="challenged"
+            name={players.challengedName}
+            timeMs={state.timesMs.challenged}
+            initialMs={challengedInitialMs}
+            penaltySec={settings.penaltySec}
+            isActive={state.activePlayer === 'challenged'}
+            phase={state.phase}
+            compact
           />
         </div>
+      )}
+
+      {/* Main Stage (3-column in 2-player duel, spacious centered stage in Solo mode) */}
+      <main
+        className={`mx-auto flex min-h-0 w-full flex-1 items-stretch gap-3 sm:gap-5 px-3 py-2.5 sm:px-5 sm:py-4 ${
+          isSolo ? 'max-w-3xl' : 'max-w-7xl'
+        }`}
+      >
+        {/* Left Clock (md+, duel mode only) */}
+        {!isSolo && (
+          <div className="hidden md:block md:w-48 lg:w-60 shrink-0">
+            <PlayerClock
+              side="challenger"
+              name={players.challengerName}
+              timeMs={state.timesMs.challenger}
+              initialMs={challengerInitialMs}
+              penaltySec={settings.penaltySec}
+              isActive={state.activePlayer === 'challenger'}
+              phase={state.phase}
+            />
+          </div>
+        )}
 
         {/* Center Audio Visualizer Stage */}
         <div
@@ -697,17 +763,29 @@ export function DuelScreen({
           }}
           className={`relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-3xl border-2 bg-slate-950/85 p-3 sm:p-5 transition-all duration-200 ${stageBorder}`}
         >
-          {/* Active player banner inside card */}
+          {/* Active player / Solo stats banner inside card */}
           <div className="absolute top-2.5 left-3 right-3 z-10 flex items-center justify-between text-[11px] font-bold text-slate-400">
-            <span
-              className={`rounded-full px-2.5 py-0.5 ${
-                state.activePlayer === 'challenger'
-                  ? 'bg-cyan-500/20 text-cyan-300'
-                  : 'bg-amber-500/20 text-amber-300'
-              }`}
-            >
-              Kolej: {activeName}
-            </span>
+            {isSolo ? (
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-emerald-300">
+                  <Headphones className="h-3 w-3" /> Solo • bez czasu
+                </span>
+                <span className="rounded-full bg-slate-900/90 px-2 py-0.5 font-mono text-slate-300">
+                  ✓ {state.history.filter((h) => h.outcome === 'correct').length} • ✗{' '}
+                  {state.history.filter((h) => h.outcome === 'wrong' || h.outcome === 'pass').length}
+                </span>
+              </div>
+            ) : (
+              <span
+                className={`rounded-full px-2.5 py-0.5 ${
+                  state.activePlayer === 'challenger'
+                    ? 'bg-cyan-500/20 text-cyan-300'
+                    : 'bg-amber-500/20 text-amber-300'
+                }`}
+              >
+                Kolej: {activeName}
+              </span>
+            )}
             <span className="rounded-full bg-slate-900/80 px-2.5 py-0.5 font-mono text-slate-400">
               {state.cardNumber} / {state.totalCards}
             </span>
@@ -762,7 +840,9 @@ export function DuelScreen({
                   >
                     {state.phase === 'penalty'
                       ? `ZAMROŻENIE • KARA ${settings.penaltySec}s (CZAS DALEJ LECI!)`
-                      : 'PRAWIDŁOWA ODPOWIEDŹ • ZEGAR ZATRZYMANY'}
+                      : isSolo
+                        ? 'PRAWIDŁOWA ODPOWIEDŹ • MUZYKA ZATRZYMANA'
+                        : 'PRAWIDŁOWA ODPOWIEDŹ • ZEGAR ZATRZYMANY'}
                   </div>
                   <div className="mt-0.5 text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
                     {state.currentCard.answer}
@@ -824,18 +904,20 @@ export function DuelScreen({
           )}
         </div>
 
-        {/* Right Clock (md+) */}
-        <div className="hidden md:block md:w-48 lg:w-60 shrink-0">
-          <PlayerClock
-            side="challenged"
-            name={players.challengedName}
-            timeMs={state.timesMs.challenged}
-            initialMs={challengedInitialMs}
-            penaltySec={settings.penaltySec}
-            isActive={state.activePlayer === 'challenged'}
-            phase={state.phase}
-          />
-        </div>
+        {/* Right Clock (md+, duel mode only) */}
+        {!isSolo && (
+          <div className="hidden md:block md:w-48 lg:w-60 shrink-0">
+            <PlayerClock
+              side="challenged"
+              name={players.challengedName}
+              timeMs={state.timesMs.challenged}
+              initialMs={challengedInitialMs}
+              penaltySec={settings.penaltySec}
+              isActive={state.activePlayer === 'challenged'}
+              phase={state.phase}
+            />
+          </div>
+        )}
       </main>
 
       {/* Bottom Thumb-Friendly Action Dock */}
@@ -862,11 +944,15 @@ export function DuelScreen({
               >
                 <div className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold">
                   <SkipForward className="h-4 w-4 sm:h-5 sm:w-5" />
-                  <span>PAS / SKIP</span>
+                  <span>{isSolo ? 'POMIŃ' : 'PAS / SKIP'}</span>
                 </div>
                 <span className="text-[11px] font-semibold text-orange-300/90">
-                  {settings.penaltySec > 0 ? `Kara -${settings.penaltySec}s` : 'Nowy utwór'}
-                  <span className="hidden md:inline"> (P / ↓ / PPM)</span>
+                  {isSolo
+                    ? 'Następny utwór'
+                    : settings.penaltySec > 0
+                      ? `Kara -${settings.penaltySec}s`
+                      : 'Nowy utwór'}
+                  <span className="hidden md:inline"> (P / ↓)</span>
                 </span>
               </button>
             </div>
@@ -881,12 +967,14 @@ export function DuelScreen({
               >
                 <div className="flex items-center gap-2 text-base sm:text-xl font-black">
                   <ArrowLeft className="h-5 w-5 sm:h-6 sm:w-6" />
-                  <span>NIEPOPRAWNA</span>
+                  <span>{isSolo ? 'NIE ZNAŁEM' : 'NIEPOPRAWNA'}</span>
                 </div>
                 <span className="mt-0.5 text-[11px] sm:text-xs font-semibold text-red-100">
-                  {settings.penaltySec > 0
-                    ? `Zamrożenie -${settings.penaltySec}s • ten sam gracz`
-                    : 'Nowy utwór • ten sam gracz'}
+                  {isSolo
+                    ? 'Następny utwór'
+                    : settings.penaltySec > 0
+                      ? `Zamrożenie -${settings.penaltySec}s • ten sam gracz`
+                      : 'Nowy utwór • ten sam gracz'}
                   <span className="hidden md:inline"> (←)</span>
                 </span>
               </button>
@@ -897,12 +985,12 @@ export function DuelScreen({
                 className="flex min-h-[68px] sm:min-h-[76px] flex-col items-center justify-center rounded-2xl border-2 border-emerald-400 bg-emerald-500 px-3 text-slate-950 shadow-[0_0_24px_rgba(16,185,129,0.4)] hover:bg-emerald-400 active:scale-[0.98]"
               >
                 <div className="flex items-center gap-2 text-base sm:text-xl font-black">
-                  <span>POPRAWNA</span>
+                  <span>{isSolo ? 'ZNAŁEM • DALEJ' : 'POPRAWNA'}</span>
                   <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6" />
                 </div>
                 <span className="mt-0.5 text-[11px] sm:text-xs font-bold text-emerald-950/80">
-                  Brak kary • zmiana gracza
-                  <span className="hidden md:inline"> (→)</span>
+                  {isSolo ? 'Następny utwór' : 'Brak kary • zmiana gracza'}
+                  <span className="hidden md:inline"> {isSolo ? '(Spacja / →)' : '(→)'}</span>
                 </span>
               </button>
             </div>
@@ -977,7 +1065,9 @@ export function DuelScreen({
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/88 p-4 backdrop-blur-md">
           <div className="w-full max-w-sm rounded-3xl border border-slate-700 bg-slate-900 p-6 text-center shadow-2xl">
             <h2 className="text-2xl font-black text-white">Pauza</h2>
-            <p className="mt-1 text-sm text-slate-400">Zegary i muzyka zostały zatrzymane</p>
+            <p className="mt-1 text-sm text-slate-400">
+              {isSolo ? 'Muzyka została zatrzymana' : 'Zegary i muzyka zostały zatrzymane'}
+            </p>
 
             {state.pauseRevealAnswer && state.currentCard && (
               <div className="mt-4 rounded-2xl border border-indigo-500/40 bg-indigo-950/40 p-3">

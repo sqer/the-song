@@ -5,12 +5,14 @@ import {
   Clock,
   Dices,
   Download,
+  Headphones,
   Music,
   Pencil,
   Plus,
   RotateCcw,
   Search,
   Sparkles,
+  Swords,
   Target,
   Trash2,
   Volume2,
@@ -194,151 +196,230 @@ export function LobbyScreen({
 
         {/* Players & Duel Rules Card */}
         <section className="mt-4 rounded-3xl border border-slate-800/90 bg-slate-900/80 p-4 sm:p-5 backdrop-blur-md">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_1fr] md:items-end">
-            {/* Challenger */}
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="text-[11px] font-extrabold tracking-widest text-cyan-300 uppercase">
-                  Wyzywający (zaczyna)
-                </label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onChangeSettings({
-                      ...settings,
-                      challengerBoostSec: settings.challengerBoostSec === 5 ? 0 : 5,
-                    })
-                  }
-                  className={`flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold transition ${
-                    settings.challengerBoostSec === 5
-                      ? 'bg-cyan-500 text-slate-950'
-                      : 'bg-slate-800 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Zap className="h-3 w-3" /> +5s
-                </button>
-              </div>
-              <input
-                type="text"
-                value={players.challengerName}
-                onChange={(e) =>
-                  onChangePlayers({ ...players, challengerName: e.target.value })
-                }
-                placeholder="Imię wyzywającego"
-                className="w-full rounded-xl border border-cyan-500/40 bg-slate-950/90 px-3.5 py-2.5 text-sm font-bold text-white outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-              />
-            </div>
-
-            {/* Swap Button */}
-            <div className="flex justify-center">
+          {/* Mode Toggle: 2-Player Duel vs 1-Player Solo */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-800/80 pb-3.5">
+            <span className="text-xs font-extrabold tracking-widest uppercase text-slate-400">
+              Tryb gry
+            </span>
+            <div
+              role="group"
+              aria-label="Wybór trybu gry"
+              className="inline-flex rounded-2xl border border-slate-800 bg-slate-950/90 p-1"
+            >
               <button
                 type="button"
-                onClick={swapPlayers}
-                title="Zamień miejscami"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800/90 text-slate-300 hover:bg-slate-700 hover:text-white active:scale-95"
+                onClick={() => onChangeSettings({ ...settings, gameMode: 'duel' })}
+                className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-extrabold transition ${
+                  settings.gameMode !== 'solo'
+                    ? 'bg-gradient-to-r from-cyan-500 to-indigo-500 text-white shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
               >
-                <ArrowLeftRight className="h-4 w-4" />
+                <Swords className="h-4 w-4" />
+                <span>Pojedynek (2 osoby)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeSettings({ ...settings, gameMode: 'solo' })}
+                className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-extrabold transition ${
+                  settings.gameMode === 'solo'
+                    ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Headphones className="h-4 w-4" />
+                <span>Tryb 1 osoby (bez czasu)</span>
               </button>
             </div>
+          </div>
 
-            {/* Challenged */}
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="text-[11px] font-extrabold tracking-widest text-amber-300 uppercase">
-                  Wyzwany (jego kategoria)
-                </label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onChangeSettings({
-                      ...settings,
-                      challengedBoostSec: settings.challengedBoostSec === 5 ? 0 : 5,
-                    })
-                  }
-                  className={`flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold transition ${
-                    settings.challengedBoostSec === 5
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'bg-slate-800 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Zap className="h-3 w-3" /> +5s
-                </button>
+          {settings.gameMode === 'solo' ? (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-950/25 px-4 py-3">
+              <div className="space-y-0.5">
+                <div className="text-sm font-extrabold text-emerald-300">
+                  Swobodne przechodzenie kategorii dla 1 osoby
+                </div>
+                <p className="text-xs text-slate-300">
+                  Bez zegarów, bez przełączania graczy i bez kar. Naciśnij{' '}
+                  <strong className="text-white">Spację</strong>, aby zatrzymać utwór i zobaczyć odpowiedź, a kolejną{' '}
+                  <strong className="text-white">Spację</strong> (lub <strong className="text-white">→</strong>), aby przejść do kolejnej piosenki.
+                </p>
               </div>
-              <input
-                type="text"
-                value={players.challengedName}
-                onChange={(e) =>
-                  onChangePlayers({ ...players, challengedName: e.target.value })
-                }
-                placeholder="Imię wyzwanego"
-                className="w-full rounded-xl border border-amber-500/40 bg-slate-950/90 px-3.5 py-2.5 text-sm font-bold text-white outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20"
-              />
-            </div>
-          </div>
-
-          {/* Quick Time & Penalty Settings */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1 text-xs font-bold text-slate-400">
-                <Clock className="h-3.5 w-3.5" /> Czas:
+              <span className="shrink-0 rounded-xl bg-emerald-500/20 px-3 py-1.5 text-xs font-black text-emerald-200 ring-1 ring-emerald-400/30 text-center">
+                ∞ Bez limitu czasu
               </span>
-              {[30, 45, 60].map((sec) => (
-                <button
-                  key={sec}
-                  type="button"
-                  onClick={() => onChangeSettings({ ...settings, initialTimeSec: sec })}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-extrabold transition ${
-                    settings.initialTimeSec === sec
-                      ? 'bg-cyan-500 text-slate-950'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  }`}
-                >
-                  {sec}s
-                </button>
-              ))}
             </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_1fr] md:items-end">
+                {/* Challenger */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-[11px] font-extrabold tracking-widest text-cyan-300 uppercase">
+                      Wyzywający (zaczyna)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChangeSettings({
+                          ...settings,
+                          challengerBoostSec: settings.challengerBoostSec === 5 ? 0 : 5,
+                        })
+                      }
+                      className={`flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold transition ${
+                        settings.challengerBoostSec === 5
+                          ? 'bg-cyan-500 text-slate-950'
+                          : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Zap className="h-3 w-3" /> +5s
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={players.challengerName}
+                    onChange={(e) =>
+                      onChangePlayers({ ...players, challengerName: e.target.value })
+                    }
+                    placeholder="Imię wyzywającego"
+                    className="w-full rounded-xl border border-cyan-500/40 bg-slate-950/90 px-3.5 py-2.5 text-sm font-bold text-white outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                  />
+                </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-slate-400">Kara (błąd/PAS):</span>
-              {[3, 2, 0].map((sec) => (
-                <button
-                  key={sec}
-                  type="button"
-                  onClick={() => onChangeSettings({ ...settings, penaltySec: sec })}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-extrabold transition ${
-                    settings.penaltySec === sec
-                      ? 'bg-orange-500 text-slate-950'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  }`}
-                >
-                  {sec === 0 ? 'Brak (0s)' : `${sec}s zamrożenia`}
-                </button>
-              ))}
-            </div>
-          </div>
+                {/* Swap Button */}
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={swapPlayers}
+                    title="Zamień miejscami"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800/90 text-slate-300 hover:bg-slate-700 hover:text-white active:scale-95"
+                  >
+                    <ArrowLeftRight className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Challenged */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-[11px] font-extrabold tracking-widest text-amber-300 uppercase">
+                      Wyzwany (jego kategoria)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChangeSettings({
+                          ...settings,
+                          challengedBoostSec: settings.challengedBoostSec === 5 ? 0 : 5,
+                        })
+                      }
+                      className={`flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold transition ${
+                        settings.challengedBoostSec === 5
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Zap className="h-3 w-3" /> +5s
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={players.challengedName}
+                    onChange={(e) =>
+                      onChangePlayers({ ...players, challengedName: e.target.value })
+                    }
+                    placeholder="Imię wyzwanego"
+                    className="w-full rounded-xl border border-amber-500/40 bg-slate-950/90 px-3.5 py-2.5 text-sm font-bold text-white outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20"
+                  />
+                </div>
+              </div>
+
+              {/* Quick Time & Penalty Settings */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="flex items-center gap-1 text-xs font-bold text-slate-400">
+                    <Clock className="h-3.5 w-3.5" /> Czas:
+                  </span>
+                  {[30, 45, 60].map((sec) => (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => onChangeSettings({ ...settings, initialTimeSec: sec })}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-extrabold transition ${
+                        settings.initialTimeSec === sec
+                          ? 'bg-cyan-500 text-slate-950'
+                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                      }`}
+                    >
+                      {sec}s
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-slate-400">Kara (błąd/PAS):</span>
+                  {[3, 2, 0].map((sec) => (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => onChangeSettings({ ...settings, penaltySec: sec })}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-extrabold transition ${
+                        settings.penaltySec === sec
+                          ? 'bg-orange-500 text-slate-950'
+                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                      }`}
+                    >
+                      {sec === 0 ? 'Brak (0s)' : `${sec}s zamrożenia`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </section>
 
         {/* Controls Quick Guide */}
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl border border-slate-800/70 bg-slate-950/60 px-3 py-2 text-[11px] sm:text-xs text-slate-400">
-          <span>
-            <strong className="text-cyan-300">Spacja / Przycisk</strong> = Pokaż odpowiedź (pauza)
-          </span>
-          <span>•</span>
-          <span>
-            <strong className="text-emerald-300">→ Poprawna</strong> = zmiana gracza
-          </span>
-          <span>•</span>
-          <span>
-            <strong className="text-red-300">← Niepoprawna</strong> = kara {settings.penaltySec}s
-          </span>
-          <span>•</span>
-          <span>
-            <strong className="text-orange-300">P / ↓ / PPM</strong> = PAS
-          </span>
-          <span>•</span>
-          <span>
-            <strong className="text-amber-300">R / F</strong> = Od nowa / +5s
-          </span>
+          {settings.gameMode === 'solo' ? (
+            <>
+              <span>
+                <strong className="text-cyan-300">Spacja</strong> = Zatrzymaj i pokaż odpowiedź
+              </span>
+              <span>•</span>
+              <span>
+                <strong className="text-emerald-300">Spacja / →</strong> = Znałem (następny utwór)
+              </span>
+              <span>•</span>
+              <span>
+                <strong className="text-red-300">←</strong> = Nie znałem (następny)
+              </span>
+              <span>•</span>
+              <span>
+                <strong className="text-amber-300">R / F</strong> = Od nowa / +5s
+              </span>
+            </>
+          ) : (
+            <>
+              <span>
+                <strong className="text-cyan-300">Spacja / Przycisk</strong> = Pokaż odpowiedź (pauza)
+              </span>
+              <span>•</span>
+              <span>
+                <strong className="text-emerald-300">→ Poprawna</strong> = zmiana gracza
+              </span>
+              <span>•</span>
+              <span>
+                <strong className="text-red-300">← Niepoprawna</strong> = kara {settings.penaltySec}s
+              </span>
+              <span>•</span>
+              <span>
+                <strong className="text-orange-300">P / ↓ / PPM</strong> = PAS
+              </span>
+              <span>•</span>
+              <span>
+                <strong className="text-amber-300">R / F</strong> = Od nowa / +5s
+              </span>
+            </>
+          )}
         </div>
 
         {/* Category Search & Actions */}

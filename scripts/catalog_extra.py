@@ -32,6 +32,12 @@ EXTRA_ITEMS: dict[str, list[dict]] = {
         {"answer": "Kiler", "query": "Elektryczne Gitary Kiler", "match": ["kiler"]},
         {"answer": "Vabank", "query": "Henryk Kuźniak Vabank", "match": ["vabank"]},
         {"answer": "Pan Tadeusz", "query": "Wojciech Kilar Polonez Pan Tadeusz", "match": ["pan tadeusz"]},
+        {"answer": "Mamma Mia!", "aliases": ["Mamma Mia"], "query": "ABBA Mamma Mia", "match": ["mamma mia"]},
+        {"answer": "Deszczowa piosenka", "aliases": ["Singin' in the Rain"], "query": "Gene Kelly Singin in the Rain", "match": ["singin' in the rain", "singin in the rain"]},
+        {"answer": "Czarnoksiężnik z Oz", "aliases": ["The Wizard of Oz"], "query": "Judy Garland Over the Rainbow", "match": ["over the rainbow"]},
+        {"answer": "Śniadanie u Tiffany'ego", "aliases": ["Breakfast at Tiffany's"], "query": "Audrey Hepburn Moon River", "match": ["moon river"]},
+        {"answer": "Trainspotting", "query": "Iggy Pop Lust for Life", "match": ["lust for life"]},
+        {"answer": "Notting Hill", "query": "Ronan Keating When You Say Nothing at All", "match": ["when you say nothing at all"]},
     ],
 
     # =========================================================================
@@ -129,6 +135,12 @@ EXTRA_ITEMS: dict[str, list[dict]] = {
         {"answer": "Allegro (Święta)", "aliases": ["Allegro"], "query": "Louis Armstrong What a Wonderful World", "match": ["wonderful world"]},
         {"answer": "Apple (iPod Nano)", "aliases": ["Apple", "iPod"], "query": "Feist 1234", "match": ["1234"]},
         {"answer": "Koko Euro Spoko (Euro 2012)", "aliases": ["Euro 2012", "Reprezentacja Polski"], "query": "Jarzębina Koko Euro Spoko", "match": ["koko euro spoko"]},
+        {"answer": "iPod / Apple (Jet)", "aliases": ["Apple", "iPod"], "query": "Jet Are You Gonna Be My Girl", "match": ["are you gonna be my girl"]},
+        {"answer": "Coca-Cola (Avicii)", "aliases": ["Coca-Cola"], "query": "Avicii Conrad Sewell Taste the Feeling", "match": ["taste the feeling"]},
+        {"answer": "Nike / Sport (Moby)", "aliases": ["Nike", "Sport"], "query": "Moby Flower", "match": ["flower"]},
+        {"answer": "Kinder Bueno", "aliases": ["Kinder"], "query": "Supertramp Give a Little Bit", "match": ["give a little bit"]},
+        {"answer": "Chanel No. 5", "aliases": ["Chanel"], "query": "Baz Luhrmann Moulin Rouge Chanel", "match": ["chanel"]},
+        {"answer": "FIFA / Piłka nożna (Ricky Martin)", "aliases": ["Mundial", "FIFA", "Mistrzostwa Świata"], "query": "Ricky Martin La Copa de la Vida", "match": ["copa de la vida", "cup of life"]},
     ],
 
     # =========================================================================
@@ -388,7 +400,15 @@ EXTRA_ITEMS: dict[str, list[dict]] = {
         {"answer": "Wódko ma", "query": "Baciary Wódko ma", "match": ["wódko ma", "wodko ma"]},
         {"answer": "Żyje się raz", "query": "Baciary Żyje się raz", "match": ["żyje się raz", "zyje sie raz"]},
         {"answer": "Daj mi tę noc", "query": "Bolter Daj mi tę noc", "match": ["daj mi tę noc", "daj mi te noc"]},
-        {"answer": "Bawmy się", "query": "Playboys Lejde", "match": ["lejde"]},
+        {"answer": "Lejde", "query": "Playboys Lejde", "match": ["lejde"]},
+        {"answer": "Ona działa na mnie jak", "query": "After Party Ona działa na mnie jak", "match": ["działa na mnie", "dziala na mnie"]},
+        {"answer": "Tylko ona jedyna", "query": "After Party Tylko ona jedyna", "match": ["ona jedyna"]},
+        {"answer": "Jesteś wyjątkowa", "query": "Boys Jesteś wyjątkowa", "match": ["wyjątkowa", "wyjatkowa"]},
+        {"answer": "Mleczko", "query": "Top Girls Mleczko", "match": ["mleczko"]},
+        {"answer": "Złote obrączki", "query": "Baciary Złote obrączki", "match": ["obrączki", "obraczki"]},
+        {"answer": "Słodka wariatka", "query": "MIG Słodka wariatka", "match": ["słodka wariatka", "slodka wariatka"]},
+        {"answer": "Nie ma mocnych na Mariolę", "query": "MIG Nie ma mocnych na Mariolę", "match": ["mariolę", "mariole"]},
+        {"answer": "Noc taka czarna", "query": "Extazy Noc taka czarna", "match": ["noc taka czarna"]},
     ],
 
     # =========================================================================
