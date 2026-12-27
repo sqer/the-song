@@ -115,32 +115,17 @@ EXTRA_ITEMS: dict[str, list[dict]] = {
     ],
 
     # =========================================================================
-    # 5. REKLAMY, DŻINGLE I SPORT (16 -> ~28)
+    # 5A & 5B. MUZYKA Z REKLAM & DŻINGLE, FANFARY I SPORT (already defined cleanly in catalog_data.py)
     # =========================================================================
-    "reklamy-i-dzingle": [
-        {"answer": "THX", "aliases": ["THX Deep Note", "Kino THX"], "subtitle": "THX Deep Note", "wiki": "THX_Deep_Note.mp3", "wikiPage": "THX"},
-        {"answer": "Wikimedia / Wikipedia", "aliases": ["Wikipedia", "Wikimedia"], "subtitle": "Wikimedia Sonic Logo", "wiki": "Wikimedia_Sonic_Logo_-_4-seconds.wav", "wikiPage": "Wikipedia"},
-        {"answer": "NBA (Chicago Bulls)", "aliases": ["Chicago Bulls", "NBA", "Koszykówka"], "query": "The Alan Parsons Project Sirius", "match": ["sirius"]},
-        {"answer": "Apple (iPod)", "aliases": ["Apple", "iPod"], "query": "Caesars Jerk It Out", "match": ["jerk it out"]},
-        {"answer": "Pepsi", "query": "Queen We Will Rock You", "match": ["we will rock you"]},
-        {"answer": "Volkswagen", "aliases": ["VW"], "query": "Trio Da Da Da", "match": ["da da da"]},
-        {"answer": "Sony Bravia", "aliases": ["Sony"], "query": "Jose Gonzalez Heartbeats", "match": ["heartbeats"]},
-        {"answer": "Rydwany ognia (Sport)", "aliases": ["Rydwany ognia", "Igrzyska"], "query": "Vangelis Chariots of Fire", "match": ["chariots of fire"]},
-        {"answer": "Milionerzy", "aliases": ["Who Wants to Be a Millionaire"], "query": "Keith Strachan Who Wants to Be a Millionaire", "match": ["millionaire"]},
-        {"answer": "Jeopardy!", "query": "Merv Griffin Think Jeopardy", "match": ["jeopardy"]},
-        {"answer": "Puchar / Zwycięstwo (Queen)", "aliases": ["Sport", "Mistrzostwa", "Zwycięstwo"], "query": "Queen We Are the Champions", "match": ["we are the champions"]},
-        {"answer": "Stadiony piłkarskie (White Stripes)", "aliases": ["Piłka nożna", "Stadion"], "query": "The White Stripes Seven Nation Army", "match": ["seven nation army"]},
-        {"answer": "Cadbury (Goryl na perkusji)", "aliases": ["Cadbury", "Phil Collins"], "query": "Phil Collins In the Air Tonight", "match": ["in the air tonight"]},
-        {"answer": "Volvo (Szpagat Van Damme'a)", "aliases": ["Volvo", "Jean-Claude Van Damme"], "query": "Enya Only Time", "match": ["only time"]},
-        {"answer": "Allegro (Święta)", "aliases": ["Allegro"], "query": "Louis Armstrong What a Wonderful World", "match": ["wonderful world"]},
-        {"answer": "Apple (iPod Nano)", "aliases": ["Apple", "iPod"], "query": "Feist 1234", "match": ["1234"]},
-        {"answer": "Koko Euro Spoko (Euro 2012)", "aliases": ["Euro 2012", "Reprezentacja Polski"], "query": "Jarzębina Koko Euro Spoko", "match": ["koko euro spoko"]},
-        {"answer": "iPod / Apple (Jet)", "aliases": ["Apple", "iPod"], "query": "Jet Are You Gonna Be My Girl", "match": ["are you gonna be my girl"]},
-        {"answer": "Coca-Cola (Avicii)", "aliases": ["Coca-Cola"], "query": "Avicii Conrad Sewell Taste the Feeling", "match": ["taste the feeling"]},
-        {"answer": "Nike / Sport (Moby)", "aliases": ["Nike", "Sport"], "query": "Moby Flower", "match": ["flower"]},
-        {"answer": "Kinder Bueno", "aliases": ["Kinder"], "query": "Supertramp Give a Little Bit", "match": ["give a little bit"]},
-        {"answer": "Chanel No. 5", "aliases": ["Chanel"], "query": "Baz Luhrmann Moulin Rouge Chanel", "match": ["chanel"]},
-        {"answer": "FIFA / Piłka nożna (Ricky Martin)", "aliases": ["Mundial", "FIFA", "Mistrzostwa Świata"], "query": "Ricky Martin La Copa de la Vida", "match": ["copa de la vida", "cup of life"]},
+    "reklamy": [
+        {"answer": "BMW", "query": "Blur Song 2", "match": ["song 2"]},
+        {"answer": "Coca-Cola (Lato)", "aliases": ["Coca-Cola"], "query": "Avicii Conrad Sewell Taste the Feeling", "match": ["taste the feeling"]},
+        {"answer": "Renault Clio", "aliases": ["Renault"], "query": "Robert Palmer Johnny and Mary", "match": ["johnny and mary"]},
+        {"answer": "Guinness", "query": "Leftfield Phat Planet", "match": ["phat planet"]},
+    ],
+    "dzingle-i-sport": [
+        {"answer": "Boks / Rocky (Trening)", "aliases": ["Rocky", "Boks", "Sport"], "query": "Bill Conti Gonna Fly Now", "match": ["gonna fly now"]},
+        {"answer": "UEFA / Piłka nożna (Freed from Desire)", "aliases": ["Piłka nożna", "Stadion", "Gala"], "query": "Gala Freed from Desire", "match": ["freed from desire"]},
     ],
 
     # =========================================================================
